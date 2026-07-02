@@ -6,7 +6,7 @@
 #SBATCH --mail-user=mpw2@stanford.edu
 #SBATCH -t 1:00:00
 #SBATCH -p batch
-# #SBATCH -q debug
+#SBATCH -q debug
 
 #SBATCH -N 1
 #SBATCH -n 8

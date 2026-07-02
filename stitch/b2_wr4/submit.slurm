@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH -A CFD209
+#SBATCH -A CFD230
 #SBATCH -J stitch_b2
 #SBATCH -o log-%x-%j.out
 #SBATCH --mail-type=BEGIN,END

@@ -1,12 +1,12 @@
 #!/bin/bash
-#SBATCH -A CFD209
+#SBATCH -A CFD230
 #SBATCH -J stitch_m16
 #SBATCH -o log-%x-%j.out
 #SBATCH --mail-type=BEGIN,END
 #SBATCH --mail-user=mpw2@stanford.edu
 #SBATCH -t 0:20:00
 #SBATCH -p batch
-#SBATCH -q debug
+# #SBATCH -q debug
 #SBATCH -N 8
 
 date
