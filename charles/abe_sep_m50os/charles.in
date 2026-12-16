@@ -23,6 +23,9 @@ DEFINE PTOT_REF ($(P_REF)*POW(1.0+0.5*($(GAMMA)-1.0)*$(M)*$(M),$(GAMMA)/($(GAMMA
 # solver parameters
 DEFINE sync_int 1000
 
+DEFINE IMAGE_WRITE_INTERVAL 1000
+DEFINE AVG_IMAGE_WRITE_INTERVAL 50000
+
 SKEW_OPS
 ZERO 1e-7
 MPI_DEV2DEV
@@ -41,6 +44,9 @@ RESTART ../../stitch/abe_sep_m50/grid.mles sles
 #RESTART ../../stitch/abe_sep_m50/grid.mles ../../stitch/abe_sep_m50/grid.gcl_lagrange.sles
 #INIT_RUP $(RHO_REF) $(UINF) 0 0 $(P_REF)
 #INTERP_FROM_RESTART sles
+#INTERP_FROM_RESTART ../abe_sep_m50/sles
+#INIT time 760000
+#INIT step 10200000
 
 SGS_MODEL DSM
 
@@ -56,7 +62,7 @@ DEFINE DELTA_STAR_IN    1.328342700586006
 #DEFINE MDOT_PER_SPAN    81.031807018396
 DEFINE MDOT_PER_SPAN    78.671657299414
 
-DEFINE XRE  50
+DEFINE XRE  100
 
 #X0 CBC_RUP $(RHO_REF) $(UINF) 0 0 $(P_REF)
 #X0 CBC_PROFILE FILE_NAME spalart_re300_inlet.txt P $(PTOT_REF) RHO $(RHO_REF)
@@ -76,7 +82,7 @@ X1 NSCBC_OUTLET_P P_REF $(P_REF) L_REF ($(LX)+$(PRE))
 Y0 WM_OPTIMAL_SLIP_ISOTHERMAL \
     SGS_SLIP \
     T $(T_REF) C_SLIP 0.10 U_INF $(UINF) \
-    TIME_AVG -($(DELTA_IN)/$(UINF)) FILE cf_reference.txt \
+    TIME_AVG -($(DELTA_IN)/$(UINF)) FILE cf_wrles_reference.txt \
     DX_FE (400/8) DT_OPTIM (2*4.0*$(DELTA_IN)/$(UINF)) \
     NONUNIFORM \
     MAX_STEPS_OPTIM 10 \
@@ -94,13 +100,16 @@ Y0_ZPG WM_SLIP_ISOTHERMAL \
 Y0_SPLIT SLIP
 
 #Y1 CBC_RUP $(RHO_REF) $(UINF) 0 0 $(P_REF)
-Y1 CBC_ZERO_VORT FILE_NAME abe_LB_top.txt P $(PTOT_REF) RHO $(RHO_REF) DT_FILT ($(LX)/$(UINF))
+Y1 CBC_ZERO_VORT FILE_NAME abe_LB_top.txt P $(PTOT_REF) RHO $(RHO_REF) DT_FILT (0.1*$(LX)/$(UINF))
 #Y1 CBC_PROFILE FILE_NAME abe_LB_top.txt P $(PTOT_REF) RHO $(RHO_REF)
+
+QUERY_BC X0
+QUERY_BC Y1
 
 # timestep
 TIMESTEP CFL 3.0
 
-STATS u p rho T
+STATS u p rho T p_total()
 
 WRITE_SLES NAME snap/result INTERVAL 100000
 
@@ -115,7 +124,7 @@ CONDITIONAL_PROBE NAME cprobe/wall SAMPLE_INTERVAL $(sync_int) \
 
 CONDITIONAL_PROBE NAME cprobe/wall_us SAMPLE_INTERVAL $(sync_int) \
     WRITE_INTERVAL 20000 RESET_AFTER_WRITE CVAR comp(y0_zpg:x_bf,0) \
-    NBINS 100 \
+    NBINS 13 \
     VARS y0_zpg:proj(p) y0_zpg:y_plus() y0_zpg:tau_wall() \
         y0_zpg:tau_wall(0) y0_zpg:tau_wall(1) y0_zpg:tau_wall(2) \
         y0_zpg:proj(mu_sgs) y0_zpg:proj(mu_lam)

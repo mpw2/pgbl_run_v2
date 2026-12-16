@@ -50,6 +50,7 @@ set term pngcairo
 set termoption enhanced
 set encoding utf8
 set output "l2_hist.png"
+set logscale y
 plot 'history.txt' using (1E6*\$5) w lp title 'L2\_error'
 EOF
 
@@ -62,6 +63,7 @@ set term pngcairo
 set termoption enhanced
 set encoding utf8
 set output "lobj_timehist.png"
+set logscale y
 plot 'history3.txt' using (\$10/1.0):(1E6*\$5) w lp title 'Lobj'
 EOF
 
@@ -75,6 +77,7 @@ set term pngcairo
 set termoption enhanced
 set encoding utf8
 set output "l2_hist.png"
+set logscale y
 plot 'history.txt' using (1E6*\$5) w lp title 'L2\_error'
 EOF
 
@@ -87,9 +90,10 @@ set term pngcairo
 set termoption enhanced
 set encoding utf8
 set output "l2_timehist.png"
+set logscale y
 plot 'history3.txt' using 10:(1E6*\$5) w lp title 'L2\_error'
 EOF
 
 rm history2.txt
 rm history3.txt
-
+rm "history.txt"
